@@ -32,7 +32,8 @@ colorScheme.addEventListener?.('change', applyColorScheme);
 
 // LoliAPI returns a redirect to a random landscape anime wallpaper.
 const backgroundImage = $('#backgroundImage');
-backgroundImage.src = 'https://www.loliapi.com/acg/pc';
+backgroundImage.src = 'https://www.loliapi.com/acg/pc?t=' + Date.now();
+backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once: true });
 
 // Search engine selection is icon-only; Google uses the private Serper proxy.
 let selectedEngine = 'google';
