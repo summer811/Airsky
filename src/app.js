@@ -20,7 +20,6 @@ function updateTime() {
 }
 updateTime();
 setInterval(updateTime, 1000);
-$('#year').textContent = new Date().getFullYear();
 
 // Fetch one daily-style sentence from Hitokoto through the same-origin API.
 const hitokoto = $('#hitokoto');
