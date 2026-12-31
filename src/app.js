@@ -54,6 +54,7 @@ backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once
 // Search engine selection; Google uses the private Serper proxy.
 let selectedEngine = 'google';
 const searchCard = $('.search-card');
+const searchInput = $('#searchInput');
 const searchHint = $('#searchHint');
 const engineNames = { google: 'Google', bing: 'Bing', yahoo: 'Yahoo' };
 function updateSearchHint() {
@@ -76,7 +77,6 @@ document.querySelectorAll('.engine-button').forEach((button) => {
 });
 
 const searchForm = $('#searchForm');
-const searchInput = $('#searchInput');
 const searchResults = $('#searchResults');
 const resultsList = $('#resultsList');
 const resultsQuery = $('#resultsQuery');
