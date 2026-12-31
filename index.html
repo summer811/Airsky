@@ -35,7 +35,7 @@
         <span class="search-symbol">⌕</span>
         <input id="searchInput" name="q" type="search" placeholder="搜索任何内容，或输入网址…" autocomplete="off" autofocus>
         <select id="engine" aria-label="搜索引擎">
-          <option value="google">Google</option>
+          <option value="google">Google（Serper）</option>
           <option value="bing">Bing</option>
           <option value="duck">DuckDuckGo</option>
           <option value="yandex">Yandex</option>
@@ -43,6 +43,11 @@
         <button class="search-button" type="submit" aria-label="搜索">↗</button>
       </form>
       <p class="search-hint">按 Enter 搜索 <span>·</span> 支持直接输入网址</p>
+    </section>
+
+    <section class="results-section" id="searchResults" aria-live="polite" hidden>
+      <div class="results-heading"><span>SEARCH RESULTS</span><span class="heading-line"></span><span class="muted" id="resultsQuery"></span></div>
+      <div id="resultsList" class="results-list"></div>
     </section>
 
     <section class="links-section">
