@@ -22,6 +22,22 @@ updateTime();
 setInterval(updateTime, 1000);
 $('#year').textContent = new Date().getFullYear();
 
+// Fetch one daily-style sentence from Hitokoto through the same-origin API.
+const hitokoto = $('#hitokoto');
+fetch('/api/hitokoto', { headers: { Accept: 'application/json' } })
+  .then((response) => {
+    if (!response.ok) throw new Error('Hitokoto unavailable');
+    return response.json();
+  })
+  .then((data) => {
+    if (data.hitokoto) {
+      hitokoto.textContent = data.from ? '「' + data.hitokoto + '」  — ' + data.from : '「' + data.hitokoto + '」';
+    } else {
+      hitokoto.textContent = '愿你今天也有好心情。';
+    }
+  })
+  .catch(() => { hitokoto.textContent = '愿你今天也有好心情。'; });
+
 // Follow the operating system's light/dark appearance automatically.
 const colorScheme = window.matchMedia('(prefers-color-scheme: light)');
 function applyColorScheme(event) {
@@ -54,7 +70,17 @@ const searchInput = $('#searchInput');
 const searchResults = $('#searchResults');
 const resultsList = $('#resultsList');
 const resultsQuery = $('#resultsQuery');
+const clearResultsButton = $('#clearResultsButton');
 let activeSearch = 0;
+
+function clearSearchResults() {
+  activeSearch++;
+  resultsList.replaceChildren();
+  resultsQuery.textContent = '';
+  searchResults.hidden = true;
+  clearResultsButton.hidden = true;
+}
+clearResultsButton.addEventListener('click', clearSearchResults);
 
 function appendResult(item) {
   if (!item || !item.link || !item.title) return;
@@ -103,6 +129,7 @@ searchForm.addEventListener('submit', async (event) => {
 
   const searchId = ++activeSearch;
   searchResults.hidden = false;
+  clearResultsButton.hidden = false;
   resultsList.replaceChildren();
   resultsQuery.textContent = query;
   const loading = document.createElement('p');
