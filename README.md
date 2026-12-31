@@ -1,39 +1,37 @@
 # Airsky
 
-A lightweight personal start page with a live clock, quick links, search-engine selection, and a persistent dark/light theme.
+A lightweight personal start page with a live clock, quick links, Google search results powered by Serper, and a persistent dark/light theme.
 
 ## Deploy with Cloudflare Pages
 
-1. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the GitHub repository `summer811/Airsky`.
-3. Configure the build:
-   - Production branch: `main`
-   - Framework preset: **None**
-   - Build command: leave empty
-   - Build output directory: `/`
-4. Save and deploy.
+This project is deployed on Cloudflare Pages. The static assets are served from the project root, and the search endpoint is implemented as a Pages Function at `functions/api/search.js`.
 
-This is a static site; no build step, API key, or server-side function is required.
+Set the production environment variable in **Settings → Functions → Environment Variables**:
+
+- `SERPER_API_KEY` — Secret containing your Serper API key.
+
+The key is only read by the server-side Function and is never sent to the browser.
 
 ## Custom domain
 
-In the Pages project, open **Custom domains** and add `start.20070403.xyz`. Follow the DNS instructions shown by Cloudflare and wait for the certificate to become active.
+The production custom domain is `evater.net`. Manage it in the Pages project's **Custom domains** section and keep its DNS record pointed to the Pages project.
+
+## Search behavior
+
+- Google uses the server-side `/api/search` endpoint backed by Serper.
+- Bing, DuckDuckGo, and Yandex continue to open their respective search engines.
+- URL-like input navigates directly to the supplied URL.
 
 ## Local preview
 
-Serve this directory with any static HTTP server, for example:
-
-```bash
-python -m http.server 8000
-```
-
-Then open http://localhost:8000.
+Static assets can be previewed with any HTTP server, but the Pages Function requires the Cloudflare Pages local runtime to test end-to-end.
 
 ## Project structure
 
 - `index.html` — page structure
 - `src/style.css` — responsive visual design
 - `src/app.js` — clock, theme, and search behavior
+- `functions/api/search.js` — Serper API proxy
 - `opensearch.xml` — browser search integration
 
 ## License
