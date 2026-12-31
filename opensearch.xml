@@ -3,5 +3,5 @@
   <ShortName>Airsky</ShortName>
   <Description>Search the web with Airsky</Description>
   <InputEncoding>UTF-8</InputEncoding>
-  <Url type="text/html" template="https://start.20070403.xyz/?q={searchTerms}"/>
+  <Url type="text/html" template="https://evater.net/?q={searchTerms}"/>
 </OpenSearchDescription>
