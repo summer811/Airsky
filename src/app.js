@@ -7,66 +7,109 @@ const greeting = $('#greeting');
 
 function updateTime() {
   const now = new Date();
-  clock.firstChild.textContent = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
-  seconds.textContent = now.toLocaleTimeString('zh-CN', { second: '2-digit' });
-  date.textContent = new Intl.DateTimeFormat('zh-CN', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  }).format(now);
-  const hour = now.getHours();
-  greeting.textContent = hour < 6 ? 'THE NIGHT IS STILL YOURS'
-    : hour < 12 ? 'GOOD MORNING, TAKE IT SLOW'
-    : hour < 18 ? 'A LITTLE SPACE FOR YOU'
-    : 'GOOD EVENING, YOU MADE IT';
+  if (clock?.firstChild) {
+    clock.firstChild.textContent = new Intl.DateTimeFormat('zh-CN', {
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(now);
+  }
+  if (seconds) {
+    seconds.textContent = new Intl.DateTimeFormat('zh-CN', {
+      second: '2-digit'
+    }).format(now);
+  }
+  if (date) {
+    date.textContent = new Intl.DateTimeFormat('zh-CN', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    }).format(now);
+  }
+  if (greeting) {
+    const hour = now.getHours();
+    greeting.textContent = hour < 6 ? 'THE NIGHT IS STILL YOURS'
+      : hour < 12 ? 'GOOD MORNING, TAKE IT SLOW'
+      : hour < 18 ? 'A LITTLE SPACE FOR YOU'
+      : 'GOOD EVENING, YOU MADE IT';
+  }
 }
-updateTime();
-setInterval(updateTime, 1000);
 
-// Fetch one daily-style sentence from Hitokoto through the same-origin API.
-const hitokoto = $('#hitokoto');
-fetch('/api/hitokoto', { headers: { Accept: 'application/json' } })
-  .then((response) => {
-    if (!response.ok) throw new Error('Hitokoto unavailable');
-    return response.json();
-  })
-  .then((data) => {
-    if (data.hitokoto) {
-      hitokoto.textContent = data.from ? '「' + data.hitokoto + '」  — ' + data.from : '「' + data.hitokoto + '」';
-    } else {
-      hitokoto.textContent = '愿你今天也有好心情。';
+updateTime();
+// Align updates to the next second rather than drifting from page-load time.
+setTimeout(() => {
+  updateTime();
+  setInterval(updateTime, 1000);
+}, 1000 - (Date.now() % 1000));
+
+async function fetchJson(url, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error('服务返回了无法识别的数据。');
     }
-  })
-  .catch(() => { hitokoto.textContent = '愿你今天也有好心情。'; });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || '服务暂时不可用，请稍后重试。');
+    }
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// Hitokoto is optional content: its failure must never affect the rest of the page.
+const hitokoto = $('#hitokoto');
+if (hitokoto) {
+  fetchJson('/api/hitokoto', { headers: { Accept: 'application/json' } })
+    .then((data) => {
+      hitokoto.textContent = data.hitokoto
+        ? '「' + data.hitokoto + '」' + (data.from ? '  — ' + data.from : '')
+        : '愿你今天也有好心情。';
+    })
+    .catch(() => { hitokoto.textContent = '愿你今天也有好心情。'; });
+}
 
 // Follow the operating system's light/dark appearance automatically.
-const colorScheme = window.matchMedia('(prefers-color-scheme: light)');
-function applyColorScheme(event) {
-  document.documentElement.classList.toggle('light', event.matches);
+const colorScheme = window.matchMedia?.('(prefers-color-scheme: light)');
+if (colorScheme) {
+  const applyColorScheme = (event) => {
+    document.documentElement.classList.toggle('light', event.matches);
+  };
+  applyColorScheme(colorScheme);
+  if (colorScheme.addEventListener) colorScheme.addEventListener('change', applyColorScheme);
+  else colorScheme.addListener?.(applyColorScheme);
 }
-applyColorScheme(colorScheme);
-colorScheme.addEventListener?.('change', applyColorScheme);
 
-// Load the random wallpaper through our same-origin Pages Function.
-// This avoids browser-side failures on LoliAPI's cross-domain redirect.
+// Wallpaper is decorative. A failed request leaves the CSS fallback background visible.
 const backgroundImage = $('#backgroundImage');
-backgroundImage.src = '/api/background?t=' + Date.now();
-backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once: true });
+if (backgroundImage) {
+  backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once: true });
+  backgroundImage.src = '/api/background';
+}
 
-// Search engine selection; Google uses the private Serper proxy.
+// Search engine selection; Google uses the same-origin Serper proxy.
 let selectedEngine = 'google';
 const searchCard = $('.search-card');
 const searchInput = $('#searchInput');
 const searchHint = $('#searchHint');
 const engineNames = { google: 'Google', bing: 'Bing', yahoo: 'Yahoo' };
+
 function updateSearchHint() {
-  searchHint.innerHTML = 'Enter <span>·</span> 使用' + engineNames[selectedEngine] + '搜索';
+  if (searchHint) searchHint.textContent = 'Enter · 使用' + (engineNames[selectedEngine] || 'Google') + '搜索';
 }
-searchInput.addEventListener('focus', () => searchCard.classList.add('is-focused'));
-searchCard.addEventListener('focusout', (event) => {
-  if (!searchCard.contains(event.relatedTarget)) searchCard.classList.remove('is-focused');
-});
+
+if (searchInput && searchCard) {
+  searchInput.addEventListener('focus', () => searchCard.classList.add('is-focused'));
+  searchCard.addEventListener('focusout', (event) => {
+    if (!searchCard.contains(event.relatedTarget)) searchCard.classList.remove('is-focused');
+  });
+}
+
 document.querySelectorAll('.engine-button').forEach((button) => {
   button.addEventListener('click', () => {
-    selectedEngine = button.dataset.engine;
+    const engine = button.dataset.engine;
+    if (!engineNames[engine]) return;
+    selectedEngine = engine;
     updateSearchHint();
     document.querySelectorAll('.engine-button').forEach((item) => {
       const active = item === button;
@@ -85,98 +128,118 @@ let activeSearch = 0;
 
 function clearSearchResults() {
   activeSearch++;
-  resultsList.replaceChildren();
-  resultsQuery.textContent = '';
-  searchResults.hidden = true;
-  clearResultsButton.hidden = true;
+  resultsList?.replaceChildren();
+  if (resultsQuery) resultsQuery.textContent = '';
+  if (searchResults) searchResults.hidden = true;
+  if (clearResultsButton) clearResultsButton.hidden = true;
 }
-clearResultsButton.addEventListener('click', clearSearchResults);
+clearResultsButton?.addEventListener('click', clearSearchResults);
 
 function appendResult(item) {
-  if (!item || !item.link || !item.title) return;
+  if (!item || !item.link || !item.title || !resultsList) return false;
   let url;
   try {
     url = new URL(item.link);
-    if (!['http:', 'https:'].includes(url.protocol)) return;
-  } catch { return; }
+    if (!['http:', 'https:'].includes(url.protocol)) return false;
+  } catch { return false; }
 
   const article = document.createElement('article');
   article.className = 'result-item';
+
   const title = document.createElement('a');
   title.className = 'result-title';
   title.href = url.href;
   title.target = '_blank';
   title.rel = 'noopener noreferrer';
   title.textContent = item.title;
+
   const address = document.createElement('p');
   address.className = 'result-url';
   address.textContent = url.hostname + url.pathname;
+
   const snippet = document.createElement('p');
   snippet.className = 'result-snippet';
   snippet.textContent = item.snippet || '';
+
   article.append(title, address, snippet);
   resultsList.append(article);
+  return true;
 }
 
-searchForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const query = searchInput.value.trim();
-  if (!query) { searchInput.focus(); return; }
+if (searchForm && searchInput && searchResults && resultsList && resultsQuery) {
+  searchForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    if (!query) { searchInput.focus(); return; }
 
-  if (/^(https?:\/\/|www\.)/i.test(query)) {
-    window.location.href = query.startsWith('http') ? query : 'https://' + query;
-    return;
-  }
-
-  const engines = {
-    bing: 'https://www.bing.com/search?q=',
-    yahoo: 'https://search.yahoo.com/search?p='
-  };
-  if (selectedEngine !== 'google') {
-    window.location.href = engines[selectedEngine] + encodeURIComponent(query);
-    return;
-  }
-
-  const searchId = ++activeSearch;
-  searchResults.hidden = false;
-  clearResultsButton.hidden = false;
-  resultsList.replaceChildren();
-  resultsQuery.textContent = query;
-  const loading = document.createElement('p');
-  loading.className = 'results-message';
-  loading.textContent = '正在搜索…';
-  resultsList.append(loading);
-
-  try {
-    const response = await fetch('/api/search?q=' + encodeURIComponent(query), {
-      headers: { Accept: 'application/json' }
-    });
-    const data = await response.json();
-    if (searchId !== activeSearch) return;
-    resultsList.replaceChildren();
-    if (!response.ok) throw new Error(data.error || '搜索暂时不可用，请稍后重试。');
-    const organic = Array.isArray(data.organic) ? data.organic : [];
-    if (!organic.length) {
-      const empty = document.createElement('p');
-      empty.className = 'results-message';
-      empty.textContent = '没有找到结果，试试换一种关键词。';
-      resultsList.append(empty);
-    } else {
-      organic.forEach(appendResult);
+    if (/^(https?:\/\/|www\.)/i.test(query)) {
+      try {
+        const destination = new URL(/^https?:\/\//i.test(query) ? query : 'https://' + query);
+        if (['http:', 'https:'].includes(destination.protocol)) window.location.assign(destination.href);
+      } catch {
+        searchInput.setCustomValidity('请输入有效的网址。');
+        searchInput.reportValidity();
+        searchInput.setCustomValidity('');
+      }
+      return;
     }
-    searchResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch (error) {
-    if (searchId !== activeSearch) return;
+
+    const engines = {
+      bing: 'https://www.bing.com/search?q=',
+      yahoo: 'https://search.yahoo.com/search?p='
+    };
+    if (selectedEngine !== 'google') {
+      window.location.assign((engines[selectedEngine] || engines.bing) + encodeURIComponent(query));
+      return;
+    }
+
+    const searchId = ++activeSearch;
+    searchResults.hidden = false;
+    if (clearResultsButton) clearResultsButton.hidden = false;
     resultsList.replaceChildren();
-    const message = document.createElement('p');
-    message.className = 'results-message error';
-    message.textContent = error.message || '搜索失败，请稍后重试。';
-    resultsList.append(message);
-  }
-});
+    resultsQuery.textContent = query;
+    searchResults.setAttribute('aria-busy', 'true');
+
+    const loading = document.createElement('p');
+    loading.className = 'results-message';
+    loading.textContent = '正在搜索…';
+    resultsList.append(loading);
+
+    try {
+      const data = await fetchJson('/api/search?q=' + encodeURIComponent(query), {
+        headers: { Accept: 'application/json' }
+      });
+      if (searchId !== activeSearch) return;
+
+      resultsList.replaceChildren();
+      const organic = Array.isArray(data.organic) ? data.organic : [];
+      const renderedCount = organic.reduce((count, item) => count + (appendResult(item) ? 1 : 0), 0);
+      if (!renderedCount) {
+        const empty = document.createElement('p');
+        empty.className = 'results-message';
+        empty.textContent = '没有找到可显示的结果，试试换一种关键词。';
+        resultsList.append(empty);
+      } else {
+        searchResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (error) {
+      if (searchId !== activeSearch) return;
+      resultsList.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'results-message error';
+      message.textContent = error.name === 'AbortError'
+        ? '搜索响应超时，请稍后重试。'
+        : (error.message || '搜索失败，请稍后重试。');
+      resultsList.append(message);
+    } finally {
+      if (searchId === activeSearch) searchResults.setAttribute('aria-busy', 'false');
+    }
+  });
+}
 
 const initialQuery = new URLSearchParams(window.location.search).get('q');
-if (initialQuery) {
+if (initialQuery && searchInput && searchForm) {
   searchInput.value = initialQuery;
-  searchForm.requestSubmit();
+  if (typeof searchForm.requestSubmit === 'function') searchForm.requestSubmit();
+  else searchForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
