@@ -30,9 +30,10 @@ function applyColorScheme(event) {
 applyColorScheme(colorScheme);
 colorScheme.addEventListener?.('change', applyColorScheme);
 
-// LoliAPI returns a redirect to a random landscape anime wallpaper.
+// Load the random wallpaper through our same-origin Pages Function.
+// This avoids browser-side failures on LoliAPI's cross-domain redirect.
 const backgroundImage = $('#backgroundImage');
-backgroundImage.src = 'https://www.loliapi.com/acg/pc?t=' + Date.now();
+backgroundImage.src = '/api/background?t=' + Date.now();
 backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once: true });
 
 // Search engine selection is icon-only; Google uses the private Serper proxy.
@@ -93,7 +94,6 @@ searchForm.addEventListener('submit', async (event) => {
 
   const engines = {
     bing: 'https://www.bing.com/search?q=',
-    duck: 'https://duckduckgo.com/?q=',
     yandex: 'https://yandex.com/search/?text='
   };
   if (selectedEngine !== 'google') {
