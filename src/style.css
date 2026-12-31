@@ -10,9 +10,8 @@ body{margin:0;min-height:100vh;color:var(--text);font-family:'DM Sans',sans-seri
 .background-overlay{position:absolute;inset:0;background:var(--overlay);backdrop-filter:saturate(.78)}
 .shell{position:relative;z-index:1;width:min(920px,calc(100% - 44px));margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:28px 0 22px}
 .topbar{display:flex;align-items:center;justify-content:space-between}
-.brand{color:var(--text);text-decoration:none;font-family:Manrope,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.8px;text-shadow:0 2px 18px rgba(0,0,0,.2)}
-.status{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-shadow:0 1px 8px rgba(0,0,0,.2)}
-.status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#83d8b0;margin:0 7px 1px 0;box-shadow:0 0 12px #83d8b0}
+.brand{color:var(--text);text-decoration:none;font-family:Manrope,sans-serif;font-size:32px;font-weight:800;letter-spacing:-.8px;text-shadow:0 2px 18px rgba(0,0,0,.2)}
+.hitokoto{max-width:min(68%,650px);margin:0;text-align:right;font-size:12px;line-height:1.6;color:var(--muted);text-shadow:0 1px 8px rgba(0,0,0,.2)}
 .hero{text-align:center;padding:clamp(125px,23vh,205px) 0 32px}
 .eyebrow{font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:700;margin:0 0 18px;text-shadow:0 1px 10px rgba(0,0,0,.25)}
 .clock{font-family:Manrope,sans-serif;font-weight:500;font-size:clamp(68px,11vw,100px);letter-spacing:-5px;line-height:1;text-shadow:0 3px 30px rgba(0,0,0,.25)}
@@ -28,6 +27,8 @@ body{margin:0;min-height:100vh;color:var(--text);font-family:'DM Sans',sans-seri
 .engine-button{display:grid;place-items:center;width:35px;height:35px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;transition:background .18s,color .18s,transform .18s}
 .engine-button:hover{color:var(--text);background:rgba(255,255,255,.12)}
 .engine-button.active{color:#fff;background:rgba(255,255,255,.19);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.clear-results-button{display:grid;place-items:center;width:35px;height:35px;flex:none;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;transition:background .18s,color .18s}
+.clear-results-button:hover{background:rgba(255,255,255,.13);color:var(--text)}
 .search-button{display:grid;place-items:center;width:42px;height:42px;flex:none;border:0;border-radius:13px;background:linear-gradient(135deg,#b5d4ff,#d3c5ff);color:#192238;font-size:17px;cursor:pointer;transition:transform .2s,filter .2s}
 .search-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .search-hint{margin:5px 0 0 47px;font-size:10px;color:var(--muted)}
@@ -51,7 +52,7 @@ footer i{font-style:normal;padding:0 4px;color:var(--accent)}
 @media(max-width:620px){
   .shell{width:min(100% - 30px,500px);padding-top:19px}
   .hero{padding:clamp(125px,21vh,175px) 0 28px}
-  .status{display:none}
+  .hitokoto{max-width:65%;font-size:10px;}
   .search-card{padding:8px 8px 11px}
   .search-card form{gap:5px}
   .search-card input{font-size:13px}
@@ -59,6 +60,7 @@ footer i{font-style:normal;padding:0 4px;color:var(--accent)}
   .engine-picker{gap:0;padding-left:4px}
   .engine-button{width:29px;height:34px;font-size:14px}
   .search-button{width:38px;height:38px}
+  .clear-results-button{width:30px;height:34px;}
   .clock{letter-spacing:-3px}
   footer{padding-top:60px}
 }
