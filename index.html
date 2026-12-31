@@ -21,7 +21,7 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Airsky 首页">Airsky</a>
-      <span class="status"><i></i> your space on the web</span>
+      <p class="hitokoto" id="hitokoto" aria-live="polite">正在加载一言…</p>
     </header>
 
     <section class="hero">
@@ -38,8 +38,9 @@
         <div class="engine-picker" role="group" aria-label="选择搜索引擎">
           <button class="engine-button active" type="button" data-engine="google" aria-label="Google" title="Google" aria-pressed="true"><i class="fa-brands fa-google"></i></button>
           <button class="engine-button" type="button" data-engine="bing" aria-label="Bing" title="Bing" aria-pressed="false"><i class="fa-brands fa-microsoft"></i></button>
-          <button class="engine-button" type="button" data-engine="yandex" aria-label="Yandex" title="Yandex" aria-pressed="false"><i class="fa-brands fa-yc-square"></i></button>
+          <button class="engine-button" type="button" data-engine="yandex" aria-label="Yandex" title="Yandex" aria-pressed="false"><i class="fa-brands fa-yahoo"></i></button>
         </div>
+        <button class="clear-results-button" id="clearResultsButton" type="button" aria-label="清除搜索结果" title="清除搜索结果" hidden><i class="fa-solid fa-xmark"></i></button>
         <button class="search-button" type="submit" aria-label="搜索"><i class="fa-solid fa-arrow-right"></i></button>
       </form>
       <p class="search-hint">Enter <span>·</span> 搜索</p>
