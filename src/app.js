@@ -52,11 +52,22 @@ const backgroundImage = $('#backgroundImage');
 backgroundImage.src = '/api/background?t=' + Date.now();
 backgroundImage.addEventListener('error', () => backgroundImage.remove(), { once: true });
 
-// Search engine selection is icon-only; Google uses the private Serper proxy.
+// Search engine selection; Google uses the private Serper proxy.
 let selectedEngine = 'google';
+const searchCard = $('.search-card');
+const searchHint = $('#searchHint');
+const engineNames = { google: 'Google', bing: 'Bing', yahoo: 'Yahoo' };
+function updateSearchHint() {
+  searchHint.innerHTML = 'Enter <span>·</span> 使用' + engineNames[selectedEngine] + '搜索';
+}
+searchInput.addEventListener('focus', () => searchCard.classList.add('is-focused'));
+searchCard.addEventListener('focusout', (event) => {
+  if (!searchCard.contains(event.relatedTarget)) searchCard.classList.remove('is-focused');
+});
 document.querySelectorAll('.engine-button').forEach((button) => {
   button.addEventListener('click', () => {
     selectedEngine = button.dataset.engine;
+    updateSearchHint();
     document.querySelectorAll('.engine-button').forEach((item) => {
       const active = item === button;
       item.classList.toggle('active', active);
@@ -120,7 +131,7 @@ searchForm.addEventListener('submit', async (event) => {
 
   const engines = {
     bing: 'https://www.bing.com/search?q=',
-    yandex: 'https://yandex.com/search/?text='
+    yahoo: 'https://search.yahoo.com/search?p='
   };
   if (selectedEngine !== 'google') {
     window.location.href = engines[selectedEngine] + encodeURIComponent(query);
