@@ -34,16 +34,16 @@
       <form id="searchForm">
         <label class="sr-only" for="searchInput">搜索互联网</label>
         <span class="search-symbol" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-        <input id="searchInput" name="q" type="search" placeholder="搜索任何内容，或输入网址…" autocomplete="off" autofocus>
+        <input id="searchInput" name="q" type="search" placeholder="搜索任何内容，或输入网址…" autocomplete="off">
         <div class="engine-picker" role="group" aria-label="选择搜索引擎">
           <button class="engine-button active" type="button" data-engine="google" aria-label="Google" title="Google" aria-pressed="true"><i class="fa-brands fa-google"></i></button>
           <button class="engine-button" type="button" data-engine="bing" aria-label="Bing" title="Bing" aria-pressed="false"><i class="fa-brands fa-microsoft"></i></button>
-          <button class="engine-button" type="button" data-engine="yandex" aria-label="Yandex" title="Yandex" aria-pressed="false"><i class="fa-brands fa-yahoo"></i></button>
+          <button class="engine-button" type="button" data-engine="yahoo" aria-label="Yahoo" title="Yahoo" aria-pressed="false"><i class="fa-brands fa-yahoo"></i></button>
         </div>
         <button class="clear-results-button" id="clearResultsButton" type="button" aria-label="清除搜索结果" title="清除搜索结果" hidden><i class="fa-solid fa-xmark"></i></button>
         <button class="search-button" type="submit" aria-label="搜索"><i class="fa-solid fa-arrow-right"></i></button>
       </form>
-      <p class="search-hint">Enter <span>·</span> 搜索</p>
+      <p class="search-hint" id="searchHint">Enter <span>·</span> 使用Google搜索</p>
     </section>
 
     <section class="results-section" id="searchResults" aria-live="polite" hidden>
@@ -51,7 +51,7 @@
       <div id="resultsList" class="results-list"></div>
     </section>
 
-    <footer><span>Made for a brighter start.</span><span>AIRSKY <i>·</i> <span id="year"></span></span></footer>
+    <footer><span>Copyright © by Evater All Rights Reserved.</span><a href="https://evater.cn" target="_blank" rel="noopener noreferrer">夏日的小窝（Evater中国站）</a></footer>
   </main>
   <script src="/src/app.js" defer></script>
 </body>
