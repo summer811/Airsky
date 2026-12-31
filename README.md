@@ -1,37 +1,27 @@
 # Airsky
 
-A lightweight personal start page with a live clock, quick links, Google search results powered by Serper, and a persistent dark/light theme.
+A minimal personal start page with a live clock, random anime wallpaper, automatic system light/dark appearance, and multi-engine search.
 
-## Deploy with Cloudflare Pages
+## Features
 
-This project is deployed on Cloudflare Pages. The static assets are served from the project root, and the search endpoint is implemented as a Pages Function at `functions/api/search.js`.
+- Random landscape background from [LoliAPI](https://docs.loliapi.com/api-shi-yong-wen-dang/sui-ji-er-ci-yuan-tu-pian), blurred for readability.
+- Automatically follows the operating system's light/dark appearance.
+- Google search results powered by the server-side Serper proxy.
+- Bing, DuckDuckGo, and Yandex search shortcuts represented by Font Awesome brand icons.
+- Responsive layout and OpenSearch support.
 
-Set the production environment variable in **Settings → Functions → Environment Variables**:
+## Cloudflare Pages configuration
 
-- `SERPER_API_KEY` — Secret containing your Serper API key.
+Set `SERPER_API_KEY` as a production Secret in Pages → Settings → Variables and Secrets. The key is only read by the server-side Worker and is never sent to the browser.
 
-The key is only read by the server-side Function and is never sent to the browser.
-
-## Custom domain
-
-The production custom domain is `evater.net`. Manage it in the Pages project's **Custom domains** section and keep its DNS record pointed to the Pages project.
-
-## Search behavior
-
-- Google uses the server-side `/api/search` endpoint backed by Serper.
-- Bing, DuckDuckGo, and Yandex continue to open their respective search engines.
-- URL-like input navigates directly to the supplied URL.
-
-## Local preview
-
-Static assets can be previewed with any HTTP server, but the Pages Function requires the Cloudflare Pages local runtime to test end-to-end.
+The production domain is `evater.net`.
 
 ## Project structure
 
 - `index.html` — page structure
 - `src/style.css` — responsive visual design
-- `src/app.js` — clock, theme, and search behavior
-- `functions/api/search.js` — Serper API proxy
+- `src/app.js` — clock, automatic theme, wallpaper, and search behavior
+- `_worker.js` — Serper API proxy and static asset fallback
 - `opensearch.xml` — browser search integration
 
 ## License
