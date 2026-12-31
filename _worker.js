@@ -32,6 +32,41 @@ export default {
         return new Response(JSON.stringify({ error: "连接搜索服务失败，请稍后重试。" }), { status: 502, headers });
       }
     }
+    if (url.pathname === "/api/background") {
+      if (request.method !== "GET") {
+        return new Response("Method not allowed.", {
+          status: 405,
+          headers: { "Allow": "GET", "Cache-Control": "no-store" }
+        });
+      }
+      try {
+        // Follow LoliAPI's redirect server-side and return the image from this origin.
+        const upstream = await fetch("https://www.loliapi.com/acg/pc", {
+          headers: { "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8" },
+          redirect: "follow"
+        });
+        const contentType = upstream.headers.get("content-type") || "";
+        if (!upstream.ok || !contentType.startsWith("image/")) {
+          return new Response("Wallpaper service returned an invalid image.", {
+            status: 502,
+            headers: { "Cache-Control": "no-store" }
+          });
+        }
+        return new Response(upstream.body, {
+          status: 200,
+          headers: {
+            "Content-Type": contentType,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch {
+        return new Response("Wallpaper service is unavailable.", {
+          status: 502,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+    }
     return env.ASSETS.fetch(request);
   }
 };
