@@ -1,4 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
+
 const clock = $('#clock');
 const seconds = $('#seconds');
 const date = $('#date');
@@ -6,22 +7,44 @@ const greeting = $('#greeting');
 
 function updateTime() {
   const now = new Date();
-  clock.firstChild.textContent = now.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', hour12:false});
-  seconds.textContent = now.toLocaleTimeString('zh-CN', {second:'2-digit'});
-  date.textContent = new Intl.DateTimeFormat('zh-CN', {weekday:'long', year:'numeric', month:'long', day:'numeric'}).format(now);
+  clock.firstChild.textContent = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  seconds.textContent = now.toLocaleTimeString('zh-CN', { second: '2-digit' });
+  date.textContent = new Intl.DateTimeFormat('zh-CN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  }).format(now);
   const hour = now.getHours();
-  greeting.textContent = hour < 6 ? 'THE NIGHT IS STILL YOURS' : hour < 12 ? 'GOOD MORNING, TAKE IT SLOW' : hour < 18 ? 'A LITTLE SPACE FOR YOU' : 'GOOD EVENING, YOU MADE IT';
+  greeting.textContent = hour < 6 ? 'THE NIGHT IS STILL YOURS'
+    : hour < 12 ? 'GOOD MORNING, TAKE IT SLOW'
+    : hour < 18 ? 'A LITTLE SPACE FOR YOU'
+    : 'GOOD EVENING, YOU MADE IT';
 }
 updateTime();
 setInterval(updateTime, 1000);
 $('#year').textContent = new Date().getFullYear();
 
-const root = document.documentElement;
-const savedTheme = localStorage.getItem('airsky-theme');
-if (savedTheme === 'light') root.classList.add('light');
-$('#themeToggle').addEventListener('click', () => {
-  root.classList.toggle('light');
-  localStorage.setItem('airsky-theme', root.classList.contains('light') ? 'light' : 'dark');
+// Follow the operating system's light/dark appearance automatically.
+const colorScheme = window.matchMedia('(prefers-color-scheme: light)');
+function applyColorScheme(event) {
+  document.documentElement.classList.toggle('light', event.matches);
+}
+applyColorScheme(colorScheme);
+colorScheme.addEventListener?.('change', applyColorScheme);
+
+// LoliAPI returns a redirect to a random landscape anime wallpaper.
+const backgroundImage = $('#backgroundImage');
+backgroundImage.src = 'https://www.loliapi.com/acg/pc';
+
+// Search engine selection is icon-only; Google uses the private Serper proxy.
+let selectedEngine = 'google';
+document.querySelectorAll('.engine-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    selectedEngine = button.dataset.engine;
+    document.querySelectorAll('.engine-button').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+  });
 });
 
 const searchForm = $('#searchForm');
@@ -61,18 +84,19 @@ searchForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const query = searchInput.value.trim();
   if (!query) { searchInput.focus(); return; }
+
   if (/^(https?:\/\/|www\.)/i.test(query)) {
     window.location.href = query.startsWith('http') ? query : 'https://' + query;
     return;
   }
-  const engine = $('#engine').value;
+
   const engines = {
     bing: 'https://www.bing.com/search?q=',
     duck: 'https://duckduckgo.com/?q=',
     yandex: 'https://yandex.com/search/?text='
   };
-  if (engine !== 'google') {
-    window.location.href = engines[engine] + encodeURIComponent(query);
+  if (selectedEngine !== 'google') {
+    window.location.href = engines[selectedEngine] + encodeURIComponent(query);
     return;
   }
 
@@ -87,7 +111,7 @@ searchForm.addEventListener('submit', async (event) => {
 
   try {
     const response = await fetch('/api/search?q=' + encodeURIComponent(query), {
-      headers: { 'Accept': 'application/json' }
+      headers: { Accept: 'application/json' }
     });
     const data = await response.json();
     if (searchId !== activeSearch) return;
