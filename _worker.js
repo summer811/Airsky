@@ -32,6 +32,34 @@ export default {
         return new Response(JSON.stringify({ error: "连接搜索服务失败，请稍后重试。" }), { status: 502, headers });
       }
     }
+    if (url.pathname === "/api/hitokoto") {
+      if (request.method !== "GET") {
+        return new Response(JSON.stringify({ error: "Method not allowed." }), {
+          status: 405,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "GET", "Cache-Control": "no-store" }
+        });
+      }
+      try {
+        const upstream = await fetch("https://v1.hitokoto.cn/", {
+          headers: { "Accept": "application/json" },
+          cf: { cacheTtl: 300, cacheEverything: true }
+        });
+        if (!upstream.ok) throw new Error("Hitokoto request failed");
+        const data = await upstream.json();
+        return new Response(JSON.stringify({
+          hitokoto: String(data.hitokoto || ""),
+          from: String(data.from || "")
+        }), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
+        });
+      } catch {
+        return new Response(JSON.stringify({ error: "一言服务暂时不可用。" }), {
+          status: 502,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+    }
     if (url.pathname === "/api/background") {
       if (request.method !== "GET") {
         return new Response("Method not allowed.", {
